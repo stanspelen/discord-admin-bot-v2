@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= guild.name %> — Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/navbar', { user }) %>
+  <main class="container">
+    <div class="panel-header">
+      <a href="/dashboard" class="btn btn-sm">← Servers</a>
+      <h2>📨 Bericht sturen — <%= guild.name %></h2>
+    </div>
+
+    <div class="panel-grid">
+      <!-- Left: Controls -->
+      <div class="panel-controls">
+
+        <!-- Channel selector -->
+        <div class="form-group">
+          <label>Kanaal</label>
+          <select id="channelSelect">
+            <option value="">-- Kies kanaal --</option>
+            <% channels.forEach(c => { %>
+              <option value="<%= c.id %>">#<%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- Message type -->
+        <div class="form-group">
+          <label>Type bericht</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" data-type="text" onclick="switchType('text', this)">📝 Tekst</button>
+            <button class="toggle-btn" data-type="embed" onclick="switchType('embed', this)">🎨 Embed</button>
+          </div>
+        </div>
+
+        <!-- Plain text -->
+        <div id="textPanel">
+          <div class="form-group">
+            <label>Bericht</label>
+            <textarea id="textContent" rows="5" placeholder="Typ je bericht hier..."></textarea>
+          </div>
+          <!-- Shortcuts -->
+          <div class="shortcuts">
+            <span class="label">Snelkoppelingen:</span>
+            <button onclick="insertShortcut('text', '{tijd}')">⏰ Tijd</button>
+            <button onclick="insertShortcut('text', '{datum}')">📅 Datum</button>
+            <button onclick="insertShortcut('text', '@everyone')">📢 @everyone</button>
+            <button onclick="insertShortcut('text', '@here')">📣 @here</button>
+            <button onclick="insertShortcut('text', '**vet**')">**Vet**</button>
+            <button onclick="insertShortcut('text', '_cursief_')">_Cursief_</button>
+          </div>
+        </div>
+
+        <!-- Embed builder -->
+        <div id="embedPanel" style="display:none">
+          <div class="form-group">
+            <label>Titel</label>
+            <input type="text" id="embedTitle" placeholder="Titel van de embed" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Beschrijving</label>
+            <textarea id="embedDesc" rows="4" placeholder="Beschrijving..." oninput="updatePreview()"></textarea>
+          </div>
+          <!-- Shortcuts for embed -->
+          <div class="shortcuts">
+            <span class="label">Snelkoppelingen:</span>
+            <button onclick="insertShortcut('embed', '{tijd}')">⏰ Tijd</button>
+            <button onclick="insertShortcut('embed', '{datum}')">📅 Datum</button>
+            <button onclick="insertShortcut('embed', '**vet**')">**Vet**</button>
+            <button onclick="insertShortcut('embed', '_cursief_')">_Cursief_</button>
+            <button onclick="insertShortcut('embed', '> quote')">📌 Quote</button>
+            <button onclick="insertShortcut('embed', '```code```')">💻 Code</button>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kleur</label>
+              <input type="color" id="embedColor" value="#5865F2" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+              <label>Footer tekst</label>
+              <input type="text" id="embedFooter" placeholder="Footer..." oninput="updatePreview()">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Afbeelding URL</label>
+              <input type="text" id="embedImage" placeholder="https://..." oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+              <label>Thumbnail URL</label>
+              <input type="text" id="embedThumbnail" placeholder="https://..." oninput="updatePreview()">
+            </div>
+          </div>
+
+          <!-- Fields -->
+          <div class="form-group">
+            <label>Velden <button class="btn btn-sm" onclick="addField()">+ Veld toevoegen</button></label>
+            <div id="fieldsContainer"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="sendMessage()">🚀 Verstuur bericht</button>
+        <div id="statusMsg"></div>
+      </div>
+
+      <!-- Right: Preview -->
+      <div class="panel-preview">
+        <h3>👁️ Voorbeeld</h3>
+        <div id="previewBox" class="discord-preview">
+          <div class="preview-placeholder">Kies "Embed" en begin te typen om een voorbeeld te zien.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const GUILD_ID = '<%= guild.id %>';
+    let currentType = 'text';
+    let fieldCount = 0;
+
+    function switchType(type, btn) {
+      currentType = type;
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('textPanel').style.display = type === 'text' ? '' : 'none';
+      document.getElementById('embedPanel').style.display = type === 'embed' ? '' : 'none';
+      updatePreview();
+    }
+
+    function insertShortcut(type, text) {
+      const el = type === 'text'
+        ? document.getElementById('textContent')
+        : document.getElementById('embedDesc');
+      const now = new Date();
+      let insert = text
+        .replace('{tijd}', now.toLocaleTimeString('nl-BE'))
+        .replace('{datum}', now.toLocaleDateString('nl-BE'));
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.slice(0, start) + insert + el.value.slice(end);
+      el.focus();
+      el.selectionStart = el.selectionEnd = start + insert.length;
+      updatePreview();
+    }
+
+    function addField() {
+      fieldCount++;
+      const div = document.createElement('div');
+      div.className = 'field-row';
+      div.id = `field-${fieldCount}`;
+      div.innerHTML = `
+        <input type="text" class="field-name" placeholder="Naam" oninput="updatePreview()">
+        <input type="text" class="field-value" placeholder="Waarde" oninput="updatePreview()">
+        <label><input type="checkbox" class="field-inline" onchange="updatePreview()"> Inline</label>
+        <button onclick="removeField(${fieldCount})">✕</button>
+      `;
+      document.getElementById('fieldsContainer').appendChild(div);
+      updatePreview();
+    }
+
+    function removeField(id) {
+      document.getElementById(`field-${id}`)?.remove();
+      updatePreview();
+    }
+
+    function getEmbedData() {
+      const fields = [];
+      document.querySelectorAll('.field-row').forEach(row => {
+        const name = row.querySelector('.field-name').value;
+        const value = row.querySelector('.field-value').value;
+        const inline = row.querySelector('.field-inline').checked;
+        if (name || value) fields.push({ name, value, inline });
+      });
+      return {
+        title: document.getElementById('embedTitle').value,
+        description: document.getElementById('embedDesc').value,
+        color: document.getElementById('embedColor').value,
+        footer: document.getElementById('embedFooter').value,
+        image: document.getElementById('embedImage').value,
+        thumbnail: document.getElementById('embedThumbnail').value,
+        fields,
+      };
+    }
+
+    function updatePreview() {
+      const box = document.getElementById('previewBox');
+      if (currentType === 'text') {
+        const txt = document.getElementById('textContent').value;
+        box.innerHTML = txt
+          ? `<div class="preview-text">${txt.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/_(.*?)_/g, '<em>$1</em>')}</div>`
+          : `<div class="preview-placeholder">Typ een bericht...</div>`;
+        return;
+      }
+      const e = getEmbedData();
+      const color = e.color || '#5865F2';
+      let html = `<div class="embed-preview" style="border-left: 4px solid ${color}">`;
+      if (e.thumbnail) html += `<img class="embed-thumb" src="${e.thumbnail}" onerror="this.style.display='none'">`;
+      if (e.title) html += `<div class="embed-title">${e.title}</div>`;
+      if (e.description) html += `<div class="embed-desc">${e.description.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/_(.*?)_/g, '<em>$1</em>')}</div>`;
+      if (e.fields.length) {
+        html += `<div class="embed-fields">`;
+        e.fields.forEach(f => {
+          html += `<div class="embed-field ${f.inline ? 'inline' : ''}"><div class="ef-name">${f.name}</div><div class="ef-val">${f.value}</div></div>`;
+        });
+        html += `</div>`;
+      }
+      if (e.image) html += `<img class="embed-img" src="${e.image}" onerror="this.style.display='none'">`;
+      if (e.footer) html += `<div class="embed-footer">${e.footer}</div>`;
+      html += `</div>`;
+      box.innerHTML = html || `<div class="preview-placeholder">Begin met typen...</div>`;
+    }
+
+    async function sendMessage() {
+      const channelId = document.getElementById('channelSelect').value;
+      if (!channelId) return showStatus('❌ Kies eerst een kanaal!', 'error');
+
+      const body = { guildId: GUILD_ID, channelId, type: currentType };
+      if (currentType === 'text') {
+        const content = document.getElementById('textContent').value;
+        if (!content) return showStatus('❌ Typ eerst een bericht!', 'error');
+        body.content = content;
+      } else {
+        body.embed = getEmbedData();
+        if (!body.embed.title && !body.embed.description) return showStatus('❌ Voeg een titel of beschrijving toe!', 'error');
+      }
+
+      try {
+        const res = await fetch('/api/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (data.ok) showStatus('✅ Bericht verstuurd!', 'success');
+        else showStatus('❌ Fout: ' + data.error, 'error');
+      } catch (e) {
+        showStatus('❌ Netwerk fout: ' + e.message, 'error');
+      }
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = msg;
+      el.className = 'status-msg ' + type;
+      setTimeout(() => el.textContent = '', 4000);
+    }
+  </script>
+</body>
+</html>

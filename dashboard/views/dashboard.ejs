@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/navbar', { user }) %>
+  <main class="container">
+    <h2>Kies een server</h2>
+    <div class="guild-grid">
+      <% guilds.forEach(g => { %>
+        <a href="/dashboard/<%= g.id %>" class="guild-card">
+          <div class="guild-icon">
+            <%= g.icon
+              ? `<img src="https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png" alt="${g.name}">`
+              : `<div class="guild-icon-placeholder">${g.name.charAt(0)}</div>` %>
+          </div>
+          <span><%= g.name %></span>
+        </a>
+      <% }) %>
+    </div>
+  </main>
+</body>
+</html>

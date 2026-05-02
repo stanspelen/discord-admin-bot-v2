@@ -1,0 +1,166 @@
+:root {
+  --bg: #1e1f22;
+  --bg2: #2b2d31;
+  --bg3: #313338;
+  --bg4: #383a40;
+  --accent: #5865f2;
+  --accent-hover: #4752c4;
+  --green: #57f287;
+  --red: #ed4245;
+  --yellow: #fee75c;
+  --text: #dbdee1;
+  --text-muted: #949ba4;
+  --border: #3f4147;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── Navbar ── */
+.navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 56px;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+}
+.navbar-brand { font-weight: 700; font-size: 1.1rem; color: #fff; }
+.navbar-user { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--radius);
+  border: none; cursor: pointer; font-size: 14px; font-weight: 500;
+  text-decoration: none; transition: background 0.15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-discord { background: var(--accent); color: #fff; font-size: 15px; justify-content: center; }
+.btn-discord:hover { background: var(--accent-hover); }
+.btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--bg4); }
+.btn-sm { padding: 4px 10px; font-size: 13px; }
+.btn-block { width: 100%; justify-content: center; margin-top: 12px; padding: 12px; font-size: 15px; }
+
+/* ── Login page ── */
+.login-page { display: flex; align-items: center; justify-content: center; }
+.login-card {
+  background: var(--bg2); border-radius: 12px; padding: 48px 40px;
+  text-align: center; max-width: 420px; width: 100%; margin: 40px 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+}
+.bot-logo { font-size: 56px; margin-bottom: 12px; }
+.login-card h1 { font-size: 1.6rem; margin-bottom: 8px; color: #fff; }
+.login-card p { color: var(--text-muted); margin-bottom: 28px; line-height: 1.5; }
+
+/* ── Container ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+.container h2 { font-size: 1.3rem; margin-bottom: 24px; color: #fff; }
+
+/* ── Guild grid ── */
+.guild-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.guild-card {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 24px 16px; background: var(--bg2); border-radius: var(--radius);
+  text-decoration: none; color: var(--text); border: 1px solid var(--border);
+  transition: background 0.15s, transform 0.1s;
+}
+.guild-card:hover { background: var(--bg4); transform: translateY(-2px); }
+.guild-icon img, .guild-icon-placeholder {
+  width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+}
+.guild-icon-placeholder {
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 700; color: #fff;
+}
+
+/* ── Panel ── */
+.panel-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.panel-header h2 { margin: 0; }
+.panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) { .panel-grid { grid-template-columns: 1fr; } }
+
+.panel-controls, .panel-preview {
+  background: var(--bg2); border-radius: var(--radius); padding: 24px;
+  border: 1px solid var(--border);
+}
+
+/* ── Forms ── */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+input[type="text"], input[type="color"], select, textarea {
+  width: 100%; padding: 9px 12px; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); font-size: 14px; outline: none;
+  transition: border-color 0.15s;
+}
+input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); }
+input[type="color"] { height: 40px; padding: 4px 8px; cursor: pointer; }
+textarea { resize: vertical; font-family: inherit; }
+select option { background: var(--bg3); }
+
+/* ── Toggle ── */
+.toggle-group { display: flex; gap: 8px; }
+.toggle-btn {
+  padding: 8px 18px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); cursor: pointer; font-size: 14px;
+  transition: all 0.15s;
+}
+.toggle-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── Shortcuts ── */
+.shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; align-items: center; }
+.shortcuts .label { font-size: 12px; color: var(--text-muted); margin-right: 4px; }
+.shortcuts button {
+  padding: 4px 10px; font-size: 12px; background: var(--bg4);
+  border: 1px solid var(--border); border-radius: 4px; color: var(--text);
+  cursor: pointer; transition: background 0.15s;
+}
+.shortcuts button:hover { background: var(--accent); border-color: var(--accent); }
+
+/* ── Fields ── */
+.field-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.field-row input { margin: 0; }
+.field-row button { padding: 6px 10px; background: var(--red); border: none; color: #fff; border-radius: 4px; cursor: pointer; }
+.field-row label { display: flex; align-items: center; gap: 4px; font-size: 13px; white-space: nowrap; }
+
+/* ── Status ── */
+.status-msg { margin-top: 10px; font-size: 14px; min-height: 20px; }
+.status-msg.success { color: var(--green); }
+.status-msg.error { color: var(--red); }
+
+/* ── Alert ── */
+.alert { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 16px; font-size: 14px; }
+.alert-error { background: rgba(237,66,69,.15); border: 1px solid var(--red); color: var(--red); }
+
+/* ── Discord preview ── */
+.panel-preview h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 16px; }
+#previewBox {
+  background: var(--bg3); border-radius: var(--radius); padding: 16px; min-height: 120px;
+}
+.preview-placeholder { color: var(--text-muted); font-style: italic; font-size: 14px; }
+.preview-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; }
+
+.embed-preview {
+  background: var(--bg4); border-radius: 4px; padding: 12px 16px;
+  position: relative; max-width: 520px;
+}
+.embed-title { font-weight: 700; color: #fff; font-size: 15px; margin-bottom: 6px; }
+.embed-desc { font-size: 14px; line-height: 1.5; color: var(--text); margin-bottom: 8px; }
+.embed-thumb { position: absolute; top: 12px; right: 16px; width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+.embed-img { width: 100%; max-height: 200px; object-fit: contain; border-radius: 4px; margin-top: 8px; }
+.embed-footer { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+.embed-fields { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.embed-field { background: var(--bg3); padding: 6px 10px; border-radius: 4px; min-width: 120px; flex: 1; }
+.embed-field.inline { flex: 0 1 auto; }
+.ef-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.ef-val { font-size: 13px; color: var(--text-muted); }

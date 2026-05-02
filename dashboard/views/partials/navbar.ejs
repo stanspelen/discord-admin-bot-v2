@@ -1,0 +1,10 @@
+<nav class="navbar">
+  <div class="navbar-brand">🤖 Bot Dashboard</div>
+  <div class="navbar-user">
+    <% if (user) { %>
+      <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" alt="avatar" class="avatar">
+      <span><%= user.username %></span>
+      <a href="/logout" class="btn btn-sm btn-ghost">Uitloggen</a>
+    <% } %>
+  </div>
+</nav>
